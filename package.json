@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "release": "commit-and-tag-version",
-    "type-check": "tsc --noEmit",
+    "type-check": "tsc --noEmit && tsc -p tsconfig.sw.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "watch:chromium": "npx rimraf dist && node scripts/watch.js chromium",
     "watch:firefox": "npx rimraf dist && node scripts/watch.js firefox",
     "lint": "eslint .",
