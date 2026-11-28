@@ -1,4 +1,6 @@
-const browserApi = globalThis.browser ?? globalThis.chrome;
+import browser from 'webextension-polyfill';
+
+const browserApi = browser;
 
 const getManifest = () => browserApi.runtime.getManifest();
 
