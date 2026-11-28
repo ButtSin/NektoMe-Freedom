@@ -1,5 +1,5 @@
-function getAbsoluteCoords(elem) {
-  let box = elem.getBoundingClientRect();
+function getAbsoluteCoords(elem: HTMLElement) {
+  const box = elem.getBoundingClientRect();
 
   return {
     top: box.top + window.pageYOffset,

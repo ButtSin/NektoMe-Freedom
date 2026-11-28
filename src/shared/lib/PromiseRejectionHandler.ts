@@ -1,10 +1,10 @@
 class PromiseRejectionHandler {
-  constructor(appName, appVersion) {
-    this.appName = appName;
-    this.appVersion = appVersion;
-  }
+  constructor(
+    private readonly appName: string,
+    private readonly appVersion: string,
+  ) {}
 
-  _onPromiseGlobalError = (event) => {
+  _onPromiseGlobalError = (event: PromiseRejectionEvent) => {
     alert(
       `[${this.appName} v${this.appVersion}] Произошла ошибка обработки асинхронного кода. ` +
         'Приложение может начать работать некорректно.',

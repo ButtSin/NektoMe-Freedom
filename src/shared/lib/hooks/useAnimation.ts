@@ -2,20 +2,27 @@ import { useLayoutEffect, useState } from 'react';
 
 import { afterVisualUpdate } from '../dom/afterVisualUpdate';
 
-const useAnimation = (shouldRender, duration) => {
+const useAnimation = (shouldRender: boolean, duration: number) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
 
   useLayoutEffect(() => {
-    let timerId;
-    let afterId;
+    let timerId: number;
+    const controller = new AbortController();
+    const signal = controller.signal;
 
     if (shouldRender) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect, @eslint-react/set-state-in-effect
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setIsMounted(true);
 
-      afterId = afterVisualUpdate(() => {
-        setIsVisible(true);
+      afterVisualUpdate(
+        () => {
+          setIsVisible(true);
+        },
+        false,
+        signal,
+      ).catch((e) => {
+        if (e.name !== 'AbortError') throw e;
       });
     } else {
       // eslint-disable-next-line @eslint-react/set-state-in-effect
@@ -29,7 +36,7 @@ const useAnimation = (shouldRender, duration) => {
     return () => {
       clearTimeout(timerId);
 
-      if (afterId) afterId.cancel?.();
+      controller.abort();
     };
   }, [shouldRender, duration]);
 

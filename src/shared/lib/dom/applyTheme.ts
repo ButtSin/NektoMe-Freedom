@@ -1,4 +1,7 @@
-const applyTheme = (theme, themeClass) => {
+type ThemeMode = 'light' | 'dark' | 'system';
+type ThemeClass = Record<Exclude<ThemeMode, 'system'>, string>;
+
+const applyTheme = (theme: ThemeMode, themeClass: ThemeClass) => {
   const htmlElement = document.documentElement;
 
   htmlElement.classList.remove(themeClass.dark, themeClass.light);
@@ -20,7 +23,12 @@ const applyTheme = (theme, themeClass) => {
 
       break;
     }
+    default: {
+      const _exhaustive: never = theme;
+      throw new Error(`Unknown theme: ${_exhaustive}`);
+    }
   }
 };
 
 export { applyTheme };
+export type { ThemeClass, ThemeMode };
