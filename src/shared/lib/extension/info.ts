@@ -1,6 +1,11 @@
 import { getManifest } from './browserApi';
 
-let extensionInfo = null;
+interface ExtensionInfo {
+  EXTENSION_NAME: string;
+  EXTENSION_VERSION: string;
+}
+
+let extensionInfo: ExtensionInfo | null = null;
 
 const getExtensionInfo = () => {
   if (!extensionInfo) {
