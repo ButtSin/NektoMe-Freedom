@@ -1,4 +1,6 @@
-const IconInfo = ({ size = '1rem' }) => {
+import type { IconProps } from './types';
+
+const IconInfo = ({ size = '1rem' }: IconProps) => {
   return (
     <svg
       xmlns='http://www.w3.org/2000/svg'

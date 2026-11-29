@@ -1,4 +1,6 @@
-const IconLock = ({ size = '1.5rem' }) => {
+import type { IconProps } from './types';
+
+const IconLock = ({ size = '1.5rem' }: IconProps) => {
   return (
     <svg width={size} height={size} xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
       <g>
