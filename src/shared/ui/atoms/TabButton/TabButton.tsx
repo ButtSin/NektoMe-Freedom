@@ -1,6 +1,19 @@
-import IconCircleDashed from '../icons/IconCircleDashed.jsx';
+import type { MouseEventHandler, ReactElement, Ref } from 'react';
+
+import IconCircleDashed from '../icons/IconCircleDashed';
 
 import styles from './TabButton.module.scss';
+
+interface TabButtonProps {
+  buttonId: string;
+  tabId: string;
+  selected: boolean;
+  icon?: ReactElement;
+  description?: string;
+  tabIndex: number;
+  onClick: MouseEventHandler<HTMLButtonElement>;
+  ref: Ref<HTMLButtonElement>;
+}
 
 const TabButton = ({
   buttonId,
@@ -11,7 +24,7 @@ const TabButton = ({
   tabIndex,
   onClick,
   ref,
-}) => {
+}: TabButtonProps) => {
   return (
     <button
       ref={ref}
