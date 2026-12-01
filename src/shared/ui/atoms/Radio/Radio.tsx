@@ -1,6 +1,24 @@
+import type { ChangeEventHandler, ReactNode } from 'react';
+
 import styles from './Radio.module.scss';
 
-function Radio({ value, name, mainDescription, secondaryDescription, checked, onChange }) {
+interface RadioProps {
+  value: string;
+  name: string;
+  mainDescription: ReactNode;
+  secondaryDescription?: ReactNode;
+  checked: boolean;
+  onChange: ChangeEventHandler<HTMLInputElement>;
+}
+
+function Radio({
+  value,
+  name,
+  mainDescription,
+  secondaryDescription,
+  checked,
+  onChange,
+}: RadioProps) {
   return (
     <label className={`${styles.radio}`}>
       <input
