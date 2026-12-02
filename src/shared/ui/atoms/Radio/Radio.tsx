@@ -11,14 +11,14 @@ interface RadioProps {
   onChange: ChangeEventHandler<HTMLInputElement>;
 }
 
-function Radio({
+const Radio = ({
   value,
   name,
   mainDescription,
   secondaryDescription,
   checked,
   onChange,
-}: RadioProps) {
+}: RadioProps) => {
   return (
     <label className={`${styles.radio}`}>
       <input
@@ -39,6 +39,6 @@ function Radio({
       </div>
     </label>
   );
-}
+};
 
 export { Radio };
