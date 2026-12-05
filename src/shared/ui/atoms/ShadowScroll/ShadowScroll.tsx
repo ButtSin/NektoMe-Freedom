@@ -6,8 +6,21 @@ import { pxToRem } from '@/shared/lib/dom/rootRem';
 
 import styles from './ShadowScroll.module.scss';
 
-const ShadowScroll = ({ height = 50, parentBackground }) => {
-  const shadowScrollRef = useRef(null);
+type RGB = `rgb(${number}, ${number}, ${number})`;
+type RGBA = `rgba(${number}, ${number}, ${number}, ${number})`;
+type HEX = `#${string}`;
+type HSL = `hsl(${number}, ${number}%, ${number}%)`;
+type HSLA = `hsla(${number}, ${number}%, ${number}%, ${number})`;
+
+type CSSColor = RGB | RGBA | HEX | HSL | HSLA | 'transparent' | 'currentColor';
+
+interface ShadowScrollProps {
+  height?: number;
+  parentBackground?: CSSColor;
+}
+
+const ShadowScroll = ({ height = 50, parentBackground }: ShadowScrollProps) => {
+  const shadowScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const shadow = shadowScrollRef.current;
@@ -42,17 +55,27 @@ const ShadowScroll = ({ height = 50, parentBackground }) => {
     };
     initShadowStyles();
 
-    const metrics = { scrollTop: null, scrollHeight: null, clientHeight: null };
+    const metrics = {
+      scrollTop: 0,
+      scrollHeight: 0,
+      clientHeight: 0,
+    };
+
     const cacheMetrics = () => {
       metrics.scrollTop = parent.scrollTop;
       metrics.scrollHeight = parent.scrollHeight;
       metrics.clientHeight = parent.clientHeight;
     };
     const writeOpacity = () => {
-      shadowStyles.setProperty('--shadowTopOpacity', Math.min(metrics.scrollTop / height, 1));
+      shadowStyles.setProperty(
+        '--shadowTopOpacity',
+        String(Math.min(metrics.scrollTop / height, 1)),
+      );
       shadowStyles.setProperty(
         '--shadowBottomOpacity',
-        Math.min((metrics.scrollHeight - metrics.clientHeight - metrics.scrollTop) / height, 1),
+        String(
+          Math.min((metrics.scrollHeight - metrics.clientHeight - metrics.scrollTop) / height, 1),
+        ),
       );
     };
     const update = () => {
@@ -61,7 +84,7 @@ const ShadowScroll = ({ height = 50, parentBackground }) => {
     };
     update();
 
-    let rafId = null;
+    let rafId: null | DOMHighResTimeStamp = null;
     const onScroll = () => {
       if (rafId) return;
       rafId = requestAnimationFrame(() => {
@@ -87,6 +110,8 @@ const ShadowScroll = ({ height = 50, parentBackground }) => {
       parent.removeEventListener('scroll', onScroll);
       ro.disconnect();
       mo.disconnect();
+
+      if (typeof rafId !== 'number') return;
       cancelAnimationFrame(rafId);
     };
   }, [height, parentBackground]);
