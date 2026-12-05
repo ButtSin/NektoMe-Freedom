@@ -1,19 +1,31 @@
+import type { ChangeEventHandler, ReactElement, ReactNode } from 'react';
+
 import styles from './Switch.module.scss';
+
+interface SwitchProps {
+  mainDescription: string;
+  secondaryDescription?: string;
+  isActive: boolean;
+  icons?: [ReactElement, ReactElement];
+  requiredContent?: ReactNode;
+  conditionalContent?: ReactNode;
+  onChange: ChangeEventHandler<HTMLInputElement>;
+}
 
 const Switch = ({
   mainDescription,
   isActive,
   secondaryDescription,
-  icons = null,
+  icons,
   requiredContent,
   conditionalContent,
   onChange,
-}) => {
+}: SwitchProps) => {
   return (
     <div className={`${styles.switch}`}>
       <label className={`${styles.switch__controller}`}>
         <div className={`${styles['switch__controller-inner']}`}>
-          {icons && <span> {isActive ? icons[0] : icons[1]}</span>}
+          {icons && <span>{isActive ? icons[0] : icons[1]}</span>}
           <input
             className={`${styles.switch__input}`}
             type='checkbox'
