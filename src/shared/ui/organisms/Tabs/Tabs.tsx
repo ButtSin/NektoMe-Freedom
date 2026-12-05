@@ -1,3 +1,4 @@
+import type { KeyboardEventHandler, ReactElement, ReactNode } from 'react';
 import { useEffect, useRef } from 'react';
 
 import { afterVisualUpdate } from '@/shared/lib/dom/afterVisualUpdate';
@@ -7,13 +8,30 @@ import { TabButton } from '../../atoms/TabButton';
 
 import styles from './Tabs.module.scss';
 
-const Tabs = ({ heading, headingId, selected, tabs, onSelect, onFirstRender }) => {
-  const statusRef = useRef(null);
-  const buttonsRef = useRef([]);
-  const cachedStatusPaddingLeftRef = useRef(null);
+interface TabItem {
+  buttonId: string;
+  tabId: string;
+  icon?: ReactElement;
+  description?: string;
+  panel: ReactNode;
+}
+
+interface TabsProps {
+  heading: string;
+  headingId: string;
+  selected: string;
+  tabs: TabItem[];
+  onSelect: (tabId: string) => void;
+  onFirstRender?: () => void;
+}
+
+const Tabs = ({ heading, headingId, selected, tabs, onSelect, onFirstRender }: TabsProps) => {
+  const statusRef = useRef<HTMLDivElement | null>(null);
+  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+  const cachedStatusPaddingLeftRef = useRef<number | null>(null);
   const isFirstUpdateRef = useRef(false);
 
-  const addToButtonsRef = (el, index) => {
+  const addToButtonsRef = (el: HTMLButtonElement | null, index: number) => {
     if (el) {
       buttonsRef.current[index] = el;
     }
@@ -29,23 +47,27 @@ const Tabs = ({ heading, headingId, selected, tabs, onSelect, onFirstRender }) =
     }
 
     const getActiveButtonRef = () =>
-      buttonsRef.current?.find((button) => button.ariaSelected === 'true');
+      buttonsRef.current.find((button) => button !== null && button.ariaSelected === 'true');
 
-    const updateStatus = async () => {
+    const updateStatus = () => {
       const activeButtonRef = getActiveButtonRef();
 
       if (!activeButtonRef) return;
 
+      const statusRefCurrent = statusRef.current;
+
+      if (!statusRefCurrent) return;
+
       const activeButtonRect = activeButtonRef.getBoundingClientRect();
 
       if (cachedStatusPaddingLeftRef.current === null) {
-        const statusStyles = getComputedStyle(statusRef.current);
+        const statusStyles = getComputedStyle(statusRefCurrent);
         cachedStatusPaddingLeftRef.current = parseFloat(statusStyles.paddingLeft);
       }
 
-      statusRef.current.style.width = `${activeButtonRect.width}px`;
-      statusRef.current.style.height = `${activeButtonRect.height}px`;
-      statusRef.current.style.transform = `translateX(${
+      statusRefCurrent.style.width = `${activeButtonRect.width}px`;
+      statusRefCurrent.style.height = `${activeButtonRect.height}px`;
+      statusRefCurrent.style.transform = `translateX(${
         activeButtonRef.offsetLeft - cachedStatusPaddingLeftRef.current
       }px)`;
     };
@@ -55,7 +77,7 @@ const Tabs = ({ heading, headingId, selected, tabs, onSelect, onFirstRender }) =
     // eslint-disable-next-line @eslint-react/exhaustive-deps, react-hooks/exhaustive-deps
   }, [selected]);
 
-  const handleKeyDown = (event) => {
+  const handleKeyDown: KeyboardEventHandler<HTMLElement> = (event) => {
     const { key } = event;
 
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
@@ -63,7 +85,7 @@ const Tabs = ({ heading, headingId, selected, tabs, onSelect, onFirstRender }) =
     event.preventDefault();
 
     const activeButtonIndex = buttonsRef.current.findIndex(
-      (button) => button.ariaSelected === 'true',
+      (button) => button !== null && button.ariaSelected === 'true',
     );
 
     const lastButtonIndex = buttonsRef.current.length - 1;
@@ -91,7 +113,11 @@ const Tabs = ({ heading, headingId, selected, tabs, onSelect, onFirstRender }) =
     if (newButtonIndex !== activeButtonIndex) {
       const newButton = buttonsRef.current[newButtonIndex];
 
+      if (!newButton) return;
+
       const newTabId = newButton.getAttribute('aria-controls');
+
+      if (!newTabId) return;
 
       onSelect(newTabId);
 
@@ -115,7 +141,6 @@ const Tabs = ({ heading, headingId, selected, tabs, onSelect, onFirstRender }) =
             <TabButton
               icon={tab.icon}
               description={tab.description}
-              panel={tab.panel}
               buttonId={tab.buttonId}
               tabId={tab.tabId}
               selected={selected === tab.tabId}
@@ -139,7 +164,7 @@ const Tabs = ({ heading, headingId, selected, tabs, onSelect, onFirstRender }) =
                 role='tabpanel'
                 aria-labelledby={tab.buttonId}
                 key={tab.tabId}
-                tabIndex='0'
+                tabIndex={0}
               >
                 {tab.panel}
                 <ShadowScroll />
