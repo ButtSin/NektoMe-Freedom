@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier . --write",
+    "format:check": "prettier . --check",
     "build:chromium": "npm run type-check && npx rimraf dist && npm run build:pages && npm run build:background && npm run build:content && node scripts/build-manifest.js chromium",
     "build:firefox": "npm run type-check && npx rimraf dist && npm run build:pages && npm run build:background && npm run build:content && node scripts/build-manifest.js firefox",
     "build:pages": "vite build --config vite.config.pages.js",
