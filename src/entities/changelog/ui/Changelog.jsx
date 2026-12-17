@@ -23,7 +23,7 @@ const Changelog = () => {
         className={`${styles.changelog__select}`}
         options={preparedChangelogData}
         onChange={(_, data) => setCurrentVersionData(data)}
-        ariaDescribedby={infoId}
+        ariaDescribedBy={infoId}
         description='Версия: '
       ></Select>
       <div id={infoId} className={`${styles.changelog__info}`} aria-live='polite'>

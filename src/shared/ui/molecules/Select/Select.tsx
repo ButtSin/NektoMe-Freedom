@@ -1,3 +1,4 @@
+import type { KeyboardEvent, KeyboardEventHandler, MouseEvent, MouseEventHandler } from 'react';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -18,7 +19,31 @@ const DROPDOWN_PD_BLOCK_PX = remToPx(DROPDOWN_PD_BLOCK);
 
 const CLIP_GUARD = 1;
 
-const Select = ({
+interface Coords {
+  '--dropdownWidth': string;
+  top: string;
+  left: string;
+}
+
+interface OptionItem {
+  id: string;
+  description: string;
+  value: string;
+  isSelected: boolean;
+}
+
+interface SelectProps<T extends OptionItem> {
+  className?: string;
+  description?: string;
+  placeholder?: string;
+  options: readonly T[];
+  onChange?: (event: KeyboardEvent | MouseEvent, option: T) => void;
+  buttonWidth?: `${number}%`;
+  maxVisibleOptions?: number;
+  ariaDescribedBy?: string;
+}
+
+const Select = <T extends OptionItem>({
   className = '',
   description,
   placeholder = 'Выберите...',
@@ -26,8 +51,8 @@ const Select = ({
   onChange,
   buttonWidth = '100%',
   maxVisibleOptions = 5,
-  ariaDescribedby,
-}) => {
+  ariaDescribedBy,
+}: SelectProps<T>) => {
   const visibleCount = Math.min(options.length, maxVisibleOptions);
 
   const [OUTLINE_SIZE] = useState(() => {
@@ -45,23 +70,25 @@ const Select = ({
   const customSelectId = useId();
   const selectLabelId = useId();
 
-  const buttonRef = useRef();
-  const dropdownRef = useRef();
-  const optionsRef = useRef([]);
+  const buttonRef = useRef<null | HTMLDivElement>(null);
+  const dropdownRef = useRef<null | HTMLDivElement>(null);
+  const optionsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   const [isOpen, setIsOpen] = useState(false);
   const { isVisible, isMounted } = useAnimation(isOpen, TRANSITION_DURATION);
-  const [selectedOption, setSelectedOption] = useState(
+  const [selectedOption, setSelectedOption] = useState<OptionItem | null>(
     options.find((option) => option.isSelected) ?? options[0] ?? null,
   );
   const [activeOptionId, setActiveOptionId] = useState(selectedOption?.id);
   const [isKeyboardChange, setIsKeyboardChange] = useState(false);
-  const [dropdownCoords, setDropdownCoords] = useState({ top: 0, left: 0 });
+  const [dropdownCoords, setDropdownCoords] = useState<Coords>({
+    '--dropdownWidth': '0',
+    top: '0',
+    left: '0',
+  });
 
-  const addToOptionsRef = (el, index) => {
-    if (el) {
-      optionsRef.current[index] = el;
-    }
+  const addToOptionsRef = (el: (typeof optionsRef.current)[number], index: number) => {
+    optionsRef.current[index] = el;
   };
 
   const handleButtonClick = () => {
@@ -72,7 +99,7 @@ const Select = ({
     setIsOpen((prev) => !prev);
   };
 
-  const handleButtonKeyDown = (event) => {
+  const handleButtonKeyDown: KeyboardEventHandler<HTMLDivElement> = (event) => {
     if (event.key === 'Escape' && isOpen) {
       event.preventDefault();
 
@@ -86,24 +113,27 @@ const Select = ({
       event.key !== 'ArrowUp' &&
       event.key !== 'ArrowDown' &&
       event.key !== 'Enter' &&
-      event.key !== 'Space' &&
+      event.key !== ' ' &&
       event.key !== 'Home' &&
       event.key !== 'End' &&
       event.key !== 'Tab'
     )
       return;
 
-    if (
-      event.key !== 'Tab' ||
-      (event.key === 'ArrowLeft' && isOpen) ||
-      (event.key === 'ArrowRight' && isOpen)
-    ) {
+    if (event.key !== 'Tab') {
       event.preventDefault();
     }
 
-    if (event.key === 'Enter' || event.key === 'Space') {
+    if ((event.key === 'ArrowLeft' && isOpen) || (event.key === 'ArrowRight' && isOpen)) {
+      event.preventDefault();
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
       if (event.key === 'Enter' && isOpen) {
         const newSelectedOption = options.find((o) => o.id === activeOptionId);
+
+        if (!newSelectedOption) return;
+
         setSelectedOption(newSelectedOption);
         setIsOpen(false);
         onChange?.(event, newSelectedOption);
@@ -124,6 +154,10 @@ const Select = ({
       event.preventDefault();
 
       const newSelectedOption = options.find((o) => o.id === activeOptionId);
+
+      if (!newSelectedOption) return;
+      if (!buttonRef.current) return;
+
       onChange?.(event, newSelectedOption);
       setSelectedOption(newSelectedOption);
       setIsOpen(false);
@@ -154,6 +188,7 @@ const Select = ({
     }
 
     const newSelectedOption = options[newSelectedOptionIndex];
+    if (!newSelectedOption) return;
 
     const currentOptionRef = optionsRef.current.find(
       (option) => option?.id === newSelectedOption.id,
@@ -169,10 +204,14 @@ const Select = ({
     setSelectedOption(newSelectedOption);
   };
 
-  const handleOptionClick = (event) => {
+  const handleOptionClick: MouseEventHandler<HTMLDivElement> = (event) => {
     const newSelectedOption = options.find((option) => option.id === event.currentTarget.id);
 
+    if (!buttonRef.current) return;
+
     buttonRef.current.focus();
+
+    if (!newSelectedOption) return;
 
     onChange?.(event, newSelectedOption);
 
@@ -181,11 +220,11 @@ const Select = ({
     setIsOpen(false);
   };
 
-  const handleOptionMouseDown = (event) => {
+  const handleOptionMouseDown: MouseEventHandler<HTMLDivElement> = (event) => {
     event.preventDefault();
   };
 
-  const handleOptionMouseMove = (event) => {
+  const handleOptionMouseMove: MouseEventHandler<HTMLDivElement> = (event) => {
     if (isKeyboardChange) {
       setIsKeyboardChange(false);
       return;
@@ -222,12 +261,11 @@ const Select = ({
 
       const width = (buttonMetrics.width / 100) * 80 + 'px';
       const left = buttonAbsoluteCoords.left + 'px';
-      let top;
 
       const rowGapPx = remToPx(rowGap);
       const realDropdownHeight = dropdownHeightPx - rowGapPx + DROPDOWN_PD_BLOCK_PX * 2;
 
-      top =
+      const top =
         currentDirection === 'bottom'
           ? buttonAbsoluteCoords.bottom + DROPDOWN_TOP_OFFSET + 'px'
           : buttonAbsoluteCoords.top - DROPDOWN_TOP_OFFSET - realDropdownHeight + 'px';
@@ -243,15 +281,18 @@ const Select = ({
 
     buttonRef.current.focus();
 
-    const handleScroll = (event) => {
+    const handleScroll: EventListener = (event) => {
       if (event.target === dropdownRef.current) return;
 
       setIsOpen(false);
     };
 
-    const handleMouseDown = (event) => {
-      if (buttonRef.current?.contains(event.target)) return;
-      if (dropdownRef.current?.contains(event.target)) return;
+    const handleMouseDown: EventListener = (event) => {
+      const target = event.target;
+
+      if (!(target instanceof Node)) return;
+      if (buttonRef.current?.contains(target)) return;
+      if (dropdownRef.current?.contains(target)) return;
 
       setIsOpen(false);
     };
@@ -276,7 +317,7 @@ const Select = ({
       <select
         id={selectId}
         className={`${styles['select__original-control']}`}
-        tabIndex='-1'
+        tabIndex={-1}
         value={selectedOption?.value}
         aria-hidden='true'
       >
@@ -293,9 +334,9 @@ const Select = ({
         <div
           className={`${styles.select__button} ${isOpen ? styles['select__button--active'] : ''}
             surface surface--secondary`}
-          tabIndex='0'
+          tabIndex={0}
           role='combobox'
-          aria-describedby={ariaDescribedby}
+          aria-describedby={ariaDescribedBy}
           aria-activedescendant={isVisible ? activeOptionId : undefined}
           aria-expanded={isOpen}
           aria-haspopup='listbox'
@@ -318,8 +359,8 @@ const Select = ({
           createPortal(
             <div
               id={customSelectId}
-              className={`${styles.select__dropdown} 
-                ${!isVisible ? styles['select__dropdown--hidden'] : ''} 
+              className={`${styles.select__dropdown}
+                ${!isVisible ? styles['select__dropdown--hidden'] : ''}
                   surface surface--secondary disable-scrollbar`}
               role='listbox'
               aria-hidden={!isVisible}
@@ -329,7 +370,7 @@ const Select = ({
                 height:
                   options.length <= maxVisibleOptions
                     ? 'auto'
-                    : `calc(${dropdownHeight}rem - 
+                    : `calc(${dropdownHeight}rem -
                       ${DROPDOWN_PD_BLOCK - rowGap}rem - ${CLIP_GUARD}px)`,
                 paddingBlock: DROPDOWN_PD_BLOCK + 'rem',
                 rowGap: rowGap + 'rem',
@@ -341,7 +382,7 @@ const Select = ({
                 return (
                   <div
                     id={option.id}
-                    className={`${styles.select__option} 
+                    className={`${styles.select__option}
                       ${option.id === activeOptionId ? styles['select__option--active'] : ''}`}
                     role='option'
                     key={option.value}
@@ -350,7 +391,7 @@ const Select = ({
                     onMouseDown={handleOptionMouseDown}
                     onMouseMove={handleOptionMouseMove}
                     ref={(el) => addToOptionsRef(el, index)}
-                    tabIndex='-1'
+                    tabIndex={-1}
                     style={{
                       height: OPTION_HEIGHT + 'rem',
                       paddingBlock: OPTION_PD_BLOCK + 'rem',
@@ -373,3 +414,4 @@ const Select = ({
 };
 
 export { Select };
+export type { OptionItem };
