@@ -1,4 +1,12 @@
-const changelogData = [
+import type { ReactNode } from 'react';
+
+import type { OptionItem } from '@/shared/ui/molecules/Select/Select';
+
+interface ChangelogDataType extends OptionItem {
+  children: ReactNode;
+}
+
+const changelogData: ChangelogDataType[] = [
   {
     description: '1.0.0 (публиковалась лишь в GitHub)',
     value: '1.0.0',
@@ -33,3 +41,4 @@ const changelogData = [
 }));
 
 export { changelogData };
+export type { ChangelogDataType };
